@@ -27,7 +27,7 @@ The [Ubuntu + XFS blueprint](https://gist.github.com/Igloczek/22656407adee128dce
 | --- | --- |
 | Host | Disk-backed scratch with three-day cleanup, ZRAM, earlyoom, TRIM, file watcher limits and a persistent iglo.code user service. |
 | Builds | mise tools, ARM64 cross-compilers and QEMU. Add `--docker` to both plan and apply for Docker CE and Buildx after preparing the official apt source and socket access. |
-| Browser | Use iglo.code preview and its managed **Ardia CLI** for all browser interaction. Choose a persistent Ardia profile for signed-in work. Setup does not install Playwright or fall back to it. |
+| Browser | Use iglo.code Preview and its managed **Ardia CLI**. All threads share one persistent, signed-in Ardia profile per host. |
 | Sharing | **TailRemote** is the default transport. Fresh hosts can start a temporary Sway desktop on demand. Existing X11 follower installations can share the iglo.code display. |
 | Operator setup | You configure SSH, firewall, sudo policy, timezone, updates, sleep, Tailscale, pairing, sign-ins, shell startup files and optional portless. Review the guide before connecting peers. |
 
@@ -39,7 +39,7 @@ Apply sets Ardia as the agent account's XDG default for HTTP, HTTPS and HTML fil
 bun src/cli.ts browser https://example.org
 ```
 
-The `browser <url>` command delegates to `iglo.code browser open`. Use the iglo.code preview tools for subsequent interactions through the managed Ardia CLI. Windows using the same profile share login state.
+The `browser <url>` command delegates to `iglo.code browser open`. Run it in a thread terminal and verify the page in Preview. If the thread cannot open the link, iglo.code tries the host's default browser and may only print the URL on a headless host. Sign in once in Ardia, then use the Preview tools for subsequent interactions.
 
 ## Share an application
 

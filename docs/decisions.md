@@ -14,7 +14,7 @@ The public discussion below informed the design. The posts describe individual u
 
 Hosts already using the TailRemote X11 fork can keep following iglo.code's Xvfb display. This mode shows the existing desktop, including any visible account data. `share --existing` checks the running follower and its route. Both modes use the same ports, so only one share can be active per host.
 
-[Separate windows can still share logins](https://x.com/nullprintai/status/2136673203443630492). Browser work goes through iglo.code preview and the Ardia CLI using the selected persistent profile. A temporary desktop gets a separate home and display, but programs still run as the same Linux user. Use separate trust domains for work that requires a real security boundary.
+[Separate windows can still share logins](https://x.com/nullprintai/status/2136673203443630492). All threads on a host use one persistent, signed-in Ardia profile through iglo.code Preview and the Ardia CLI. A temporary desktop gets a separate home and display, but programs still run as the same Linux user. Use separate trust domains for work that requires a real security boundary.
 
 ## Make sharing deliberate
 
@@ -32,6 +32,5 @@ Hosts already using the TailRemote X11 fork can keep following iglo.code's Xvfb 
 
 iglo.os prepares one machine. The following issues cover behavior that needs thread identity, live sessions or a view across multiple machines. They are proposals, outside the current host CLI.
 
-- [Desktop lifecycle per thread](https://github.com/iglo-tech/iglo.code/issues/201) would connect a session to a thread and coordinate cleanup.
-- [Fleet diagnostics](https://github.com/iglo-tech/iglo.code/issues/202) would surface host reports and their freshness across environments.
-- [Concurrent Ardia profile use](https://github.com/iglo-tech/iglo.code/issues/203) would coordinate agents working in the same signed-in profile.
+- [Private desktop per thread](https://github.com/iglo-tech/iglo.code/issues/201) would automatically stream the thread's desktop into the existing Preview panel. Users could click and type there just as they do in a browser preview, with no extra sharing controls.
+- [Fleet diagnostics](https://github.com/iglo-tech/iglo.code/issues/202) would run in the background. The existing Refresh action would also run a deeper check. Fleet would show only issues that need attention.
