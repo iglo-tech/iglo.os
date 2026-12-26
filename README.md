@@ -1,59 +1,129 @@
-# iglo.os
+# <img src="docs/iglo-os.svg" width="36" height="36" align="center" alt=""> iglo.os
 
-Prepare a dedicated Ubuntu host for coding agents. [iglo.code](https://github.com/iglo-tech/iglo.code) runs the sessions, Ardia handles browser work, and TailRemote shares an application on a temporary desktop when you ask.
+Set up a dedicated Ubuntu machine for coding agents and run it without a monitor.
 
-**First functional preview.** The CLI starts from an installed system and leaves disk partitioning to you. Unit tests cover the provisioning logic and session handling. A clean Ubuntu installation and a live two-machine sharing session still need end-to-end verification.
+Run a build on the machine, open the app in a signed-in browser, and watch an agent
+test a native window from your laptop. iglo.os prepares the host.
+[iglo.code](https://github.com/iglo-tech/iglo.code) runs the agents and shows their work.
 
-## Quickstart
+[Project page](https://iglo.tech/projects/iglo-os/) · [Quick start](#quick-start) · [Compare with t3os](#igloos-and-t3os) · [Provisioning](docs/provisioning.md) · [Host checks](docs/doctor.md) · [Screen sharing](docs/tailremote.md)
 
-Start with a fresh Ubuntu Server 26.10 x86-64 VM. Existing 26.04 LTS hosts remain supported. Use one XFS root with reflink and ftype enabled, including the agent account's home and `/var/tmp`. Install Git and [Bun](https://bun.sh/). Run these commands as the dedicated non-root user.
+## Quick start
+
+With Git and [Bun](https://bun.sh/) installed, inspect the setup from a checkout.
+The CLI runs directly from source.
 
 ```sh
 git clone https://github.com/iglo-tech/iglo.os.git
 cd iglo.os
 bun src/cli.ts plan
-bun src/cli.ts doctor --json
 ```
 
-The default command prints the intended changes. The [doctor](docs/doctor.md) reads local state and may report missing components before installation. Neither command provisions the host.
+`plan` is the default command. It prints the steps without probing the machine,
+accessing the network or changing any settings. On the target host, check what
+is already working with `bun src/cli.ts doctor`. Missing components can cause
+this read-only check to fail before setup.
 
-Read the [provisioning guide](docs/provisioning.md), review the plan, and take a VM snapshot. When ready, run `bun src/cli.ts apply`. This uses non-interactive sudo, installs packages, runs upstream installers and configures system and user services. An interrupted apply can leave partial changes. There is no automatic rollback.
+**Experimental.** Try a disposable VM first. A full install on a clean machine
+and a live TailRemote session between two machines still need end-to-end testing.
 
-## What changes from the original blueprint
+### Prepare the host
 
-The [Ubuntu + XFS blueprint](https://gist.github.com/Igloczek/22656407adee128dce65c60eb0820fa2/c878c64f2abb2875f3e1e832af20583838ece377) is the baseline. This preview automates a subset of it.
+- Use Ubuntu Server **26.10** on x86-64. The CLI also supports **26.04 LTS**.
+- Start with one XFS root filesystem with `reflink=1` and `ftype=1`. The agent's
+  home and `/var/tmp` must be on that mount. iglo.os leaves partitioning to you.
+- Enable the Ubuntu `universe` repository and install Git, Bun and CA certificates.
+- Connect over SSH as a dedicated non-root user with a systemd user session
+  and non-interactive sudo. Only run agents you trust with this account.
 
-| Area | iglo.os today |
-| --- | --- |
-| Host | Disk-backed scratch with three-day cleanup, ZRAM, earlyoom, TRIM, file watcher limits and a persistent iglo.code user service. |
-| Builds | mise tools, ARM64 cross-compilers and QEMU. Add `--docker` to both plan and apply for Docker CE and Buildx after preparing the official apt source and socket access. |
-| Browser | Use iglo.code Preview and its managed **Ardia CLI**. All threads share one persistent, signed-in Ardia profile per host. |
-| Sharing | **TailRemote** is the default transport. Fresh hosts can start a temporary Sway desktop on demand. Existing X11 follower installations can share the iglo.code display. |
-| Operator setup | You configure SSH, firewall, sudo policy, timezone, updates, sleep, Tailscale, pairing, sign-ins, shell startup files and optional portless. Review the guide before connecting peers. |
-
-## Open a browser
-
-Apply sets Ardia as the agent account's XDG default for HTTP, HTTPS and HTML files. After setup, open a URL through iglo.code from that account.
+Read the [provisioning guide](docs/provisioning.md) and take a snapshot before
+running `apply`. It installs packages, runs upstream installers, changes the
+account's default browser and configures system and user services.
 
 ```sh
-bun src/cli.ts browser https://example.org
+bun src/cli.ts apply
+bun src/cli.ts doctor
 ```
 
-The `browser <url>` command delegates to `iglo.code browser open`. Run it in a thread terminal and verify the page in Preview. If the thread cannot open the link, iglo.code tries the host's default browser and may only print the URL on a headless host. Sign in once in Ardia, then use the Preview tools for subsequent interactions.
+If a step fails, earlier changes remain. Resolve the reported problem before
+rerunning. A rerun checks packages and repeats browser setup. It stops on
+conflicting managed configuration files and leaves a running iglo.code service
+alone.
 
-## Share an application
+You control SSH, the firewall, Tailscale enrollment and pairing.
+[Connect to iglo.code](https://github.com/iglo-tech/iglo.code/blob/main/docs/user/remote-access.md)
+and sign in to a coding provider before starting a thread.
 
-Follow the [TailRemote guide](docs/tailremote.md) to restrict access to trusted devices. Choose one mode per host. Both modes use the same viewer port.
+## What you get
 
-**Existing X11 follower.** If the TailRemote X11 fork already follows the iglo.code Xvfb display, retrieve its current viewer URL with `bun src/cli.ts share --existing`. This can show signed-in browser windows and other applications on the display. The follower controls the lifetime of that share.
+| Area | Setup |
+| --- | --- |
+| Agent sessions | An iglo.code user service that can run after you log out. |
+| Development | Git, Git LFS, GitHub CLI, build tools and [mise](https://mise.jdx.dev/) defaults for Node.js, pnpm, Python, uv, Rust and Bun. |
+| ARM64 builds | GCC and G++ cross-compilers, the Rust Linux ARM64 target and QEMU user emulation on x86-64. |
+| Long-running jobs | Disk-backed scratch space in `/var/tmp/agents` with three-day cleanup, compressed swap with zram, earlyoom, periodic TRIM and higher file and watcher limits where needed. |
+| Browser | [Ardia](https://github.com/ardia-browser/ardia) for HTTP, HTTPS and HTML, with the Ardia CLI managed by iglo.code. |
+| Native apps | Headless Sway and XWayland with screen capture and input tools. [TailRemote](https://github.com/LewisOrton/tailremote) for sharing a screen across machines. |
 
-**Temporary desktop.** On a fresh host, installation leaves sharing off. Start a foreground program explicitly.
+For container builds, [prepare Docker's apt source and socket access](docs/provisioning.md#optional-docker-builds)
+and add `--docker` to both `plan` and `apply`. This installs Docker CE, Compose and
+Buildx and checks that the `multiarch` builder supports `linux/amd64` and `linux/arm64`.
+
+## Work from another machine
+
+**Open a web app.** From an iglo.code thread terminal, open a page on the agent
+host and check it in Preview.
+
+```sh
+bun src/cli.ts browser https://example.org/
+```
+
+Sign in once in Ardia. Threads on the host share that persistent profile,
+including changes to login state. If the thread cannot open the link, iglo.code
+tries the host browser. On a headless host it can print the URL and exit
+successfully without opening a window.
+
+**Test a native app.** On iglo.code builds with
+[private Linux desktops](https://github.com/iglo-tech/iglo.code/blob/main/docs/user/linux-desktops.md),
+ask an agent to run the app on its own desktop. Watch or take control in the
+thread's **Linux** tab in Preview. Each desktop has its own display and input.
+
+**Share a screen with a trusted device.** For a separate TailRemote session,
+[set up Tailscale Serve and limit viewer access](docs/tailremote.md) first.
+Then try a dialog on a temporary desktop.
 
 ```sh
 bun src/cli.ts share -- /usr/bin/xmessage 'Hello from iglo.os'
 ```
 
-Open the Tailscale Serve URL on the other machine. The session uses a fresh temporary home and a separate display. Your existing Ardia profile and windows stay on their original desktop. Direct LAN sharing stays disabled. The viewer can control the shared application, and the application runs with the agent user's filesystem permissions.
+Open the printed HTTPS address on the other device. Dismiss the dialog to
+end the share. The viewer can control the desktop. The app uses a
+temporary home and retains the agent user's file permissions.
+
+On hosts already running the supported X11 follower, use
+`bun src/cli.ts share --existing` instead. It prints the verified viewer URL. The viewer can see
+signed-in windows. Only one TailRemote share can run per host.
+
+**Check a failed job.** Run `bun src/cli.ts doctor --json` for a timestamped
+report. It distinguishes a job hitting its memory limit from a system-wide
+out-of-memory event. See [how to read the checks](docs/doctor.md) and
+[what each session keeps](docs/decisions.md).
+
+## iglo.os and t3os
+
+Choose **iglo.os** if you already have a compatible Ubuntu host and want to
+keep its disk layout and access policy. Choose **[t3os](https://github.com/pingdotgg/t3os)**
+if you can erase a spare PC and want the installer to handle the OS and remote
+access too.
+
+| | iglo.os | [t3os 0.0.6](https://github.com/pingdotgg/t3os/releases/tag/v0.0.6) |
+| --- | --- | --- |
+| Starting point | Run a Bun CLI on Ubuntu Server 26.10 or 26.04 LTS. | [Boot a prepared USB drive](https://github.com/pingdotgg/t3os/blob/v0.0.6/README.md#start) to erase the target disk and install Ubuntu Server 26.04. |
+| Storage | One XFS root. Builds and agent data share the available space. | [LVM layout](https://github.com/pingdotgg/t3os/blob/v0.0.6/stick/root/usr/local/lib/t3os/storage.sh) with XFS for home and a separate T3 Code data volume when space allows. |
+| Remote access | Bring your own SSH and firewall policy. Pair machines in iglo.code. | [Sets up key-based SSH and firewall rules](https://github.com/pingdotgg/t3os/blob/v0.0.6/README.md#what-it-does-to-the-pc) during installation. |
+| Browser work | iglo.code Preview and the Ardia CLI use the signed-in profile. | [Agent instructions](https://github.com/pingdotgg/t3os/blob/v0.0.6/stick/root/etc/t3os/AGENTS.md) recommend headless Chrome with Playwright for web tests and a visible screen for sign-in. |
+| Native apps | Private Sway desktops in compatible iglo.code builds. TailRemote for host-level sharing. | [Session screens](https://github.com/pingdotgg/t3os/blob/v0.0.6/docs/daily-use.md#watch-an-agent) and a main screen accessible through VNC. |
+| Diagnostics | Local `doctor` with text and versioned JSON output. Optional [Fleet integration](docs/provisioning.md#iglocode-integrations). | [`t3os-doctor`](https://github.com/pingdotgg/t3os/blob/v0.0.6/bin/t3os-doctor) checks local or multiple remote hosts over SSH and can mask addresses in reports. |
 
 ## Development
 
@@ -63,4 +133,5 @@ bun test
 bun run typecheck
 ```
 
-Read the [design decisions](docs/decisions.md) for the reasoning behind these defaults and the proposed iglo.code integrations.
+The [Docker smoke test](docs/tailremote.md#reproduce-the-offline-smoke-test)
+runs Sway, XWayland and TailRemote with a simulated Tailscale connection.
