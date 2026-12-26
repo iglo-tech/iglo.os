@@ -4,16 +4,29 @@ Use Ubuntu Server 26.10 x86-64 for new machines. Plan to upgrade before [Ubuntu 
 
 Use one XFS root filesystem with `ftype=1` and `reflink=1`. Keep the account’s home and `/var/tmp` on this mount. Use a standard local account with a home directory, user systemd session and non-interactive sudo. Install Bun, Git, CA certificates and enable Ubuntu's universe packages. Keep a second way into the machine.
 
-Run the commands below from the root of your iglo.os checkout. The plan prints intended actions without running probes, installing packages or accessing the network. To run just the preflight checks on the target, use the second command. If xfsprogs is missing, apply installs it and checks the XFS features before continuing.
+## Preview the setup
+
+With Git and [Bun](https://bun.sh/) installed, clone the repository and preview the plan. The CLI runs directly from the checkout.
 
 ```sh
+git clone https://github.com/iglo-tech/iglo.os.git
+cd iglo.os
 bun src/cli.ts plan
+```
+
+`plan` is the default command. It prints intended actions without running probes, installing packages or accessing the network. Run the remaining commands from the repository root on the target host.
+
+To run just the preflight checks, use the command below. If xfsprogs is missing, apply installs it and checks the XFS features before continuing.
+
+```sh
 bun -e 'import { preflight, localHost } from "./src/host.ts"; console.log(preflight(localHost()))'
 ```
 
+For a broader [host check](doctor.md), run `bun src/cli.ts doctor`. Missing components can cause this read-only check to fail before setup.
+
 ## Apply
 
-Read the plan and the [provisioning source](../src/host.ts) before using sudo. Run these as the agent account over SSH from a headless session. Start with a disposable VM and take a snapshot before applying. This is an early implementation with fixture coverage. A clean-machine install has yet to be verified.
+Read the plan and the [provisioning source](../src/host.ts) before using sudo. Run these as the dedicated non-root agent account over SSH from a headless session. Only run agents you trust with this account. Start with a disposable VM and take a snapshot before applying. A clean-machine install and a live TailRemote session between two machines still need end-to-end testing.
 
 ```sh
 bun src/cli.ts apply
@@ -22,6 +35,7 @@ bun src/cli.ts doctor --json
 
 Apply checks the machine, then refreshes apt metadata, installs build and desktop packages, and configures the following.
 
+- Development tools include Git, Git LFS, GitHub CLI and native build tools.
 - Scratch uses `/var/tmp/agents` with mode `0700` and a three-day age policy through systemd-tmpfiles. The iglo.code user service sets `TMPDIR` and `CLAUDE_CODE_TMPDIR`. Keep large files out of `/tmp`.
 - A ZRAM device uses zstd with half the host RAM as its logical size. Existing disk swap stays. The host enables earlyoom, periodic TRIM and login lingering. The file descriptor and inotify limits are minimums. Apply reads the current values before making changes and preserves higher limits. Conflicting service environment settings, environment files, pending systemd reloads and unreadable limits stop apply before package installation. Apply also reads the merged boot configuration through systemd-sysctl and stops if a later file lowers a managed inotify limit. Review the unit and reload the user manager after any manual edits.
 - [mise](https://mise.jdx.dev/) installs missing global defaults for Node LTS, pnpm, Python, uv, Rust and Bun. The command installs the Rust ARM64 target alongside Ubuntu cross-compilers and QEMU. The user service keeps the user manager’s PATH and prepends missing tool directories. Apply stops if it cannot represent all directories safely or inherited settings conflict. The service gets mise shims, a Cargo ARM64 linker and `UV_LINK_MODE=clone`.
@@ -104,7 +118,7 @@ The final command pulls and runs a container. Expect `aarch64`. The standard doc
 
 1. Set the intended timezone before scheduling tasks. Confirm clock sync, unattended security updates and sleep policy. Keep SSH and firewall changes separate. Provisioning does not change partitions, fstab, sudo privileges, user groups, SSH access or Tailscale enrollment.
 2. Install and join [Tailscale](https://tailscale.com/download/linux) separately. Grant the agent account operator access only on a trusted host. Use `iglo.code up` to configure Tailscale HTTPS. Confirm HTTPS responds before pairing or linking machines. Check `iglo.code environment list` from each peer.
-3. Sign in to GitHub and providers per host. For non-interactive SSH, place the following export before any early return in `~/.bashrc` and in `~/.profile`. Verify tool versions over SSH from another computer.
+3. [Connect to iglo.code](https://github.com/iglo-tech/iglo.code/blob/main/docs/user/remote-access.md) and sign in to GitHub and your coding provider on each host. For non-interactive SSH, place the following export before any early return in `~/.bashrc` and in `~/.profile`. Verify tool versions over SSH from another computer.
 
    ```sh
    export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$HOME/.bun/bin:$PATH"
