@@ -1,4 +1,4 @@
-# <img src="docs/iglo-os.svg" width="36" height="36" align="center" alt=""> iglo.os
+# <img src="docs/iglo-os.svg" width="32" height="32" align="absmiddle" alt=""> iglo.os
 
 Set up a dedicated Ubuntu machine for coding agents and run it without a monitor.
 
