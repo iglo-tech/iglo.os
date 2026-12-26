@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { openBrowser } from "../src/cli.ts";
-import { type Host, preflight, provision } from "../src/host.ts";
+import { type Host, hostPlan, preflight, provision } from "../src/host.ts";
 
 const serviceShow = "systemctl --user show iglo.code.service -p LoadState,NeedDaemonReload,Environment,EnvironmentFiles,UnsetEnvironment,LimitNOFILE,LimitNOFILESoft";
 const unit = "LoadState=loaded\nNeedDaemonReload=no\nLimitNOFILE=524288\nLimitNOFILESoft=65536\n";
@@ -62,6 +62,18 @@ test("unattended CLI defaults to plan, refuses stray apply arguments", () => {
   expect(result.stdout.toString()).not.toContain("Playwright");
   expect(run("--help").stdout.toString()).toContain("share --existing");
   expect(run("apply", "--unknown").exitCode).toBe(2);
+});
+
+test("plan and apply include private desktop tools without apt recommendations", async () => {
+  const { host, calls } = fixture();
+  await provision(host, false);
+  const plan = hostPlan(false).join(" ").split(" ");
+  const installed = calls.filter(s => s.includes("apt-get install ") && s.includes("--no-install-recommends "))
+    .flatMap(s => s.split(" "));
+  for (const pkg of ["util-linux", "sway", "xwayland", "grim", "wtype", "xdotool"]) {
+    expect(plan).toContain(pkg);
+    expect(installed).toContain(pkg);
+  }
 });
 
 test("incompatible filesystems, root, scratch symlink or an existing customization stop before mutation", async () => {

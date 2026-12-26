@@ -8,7 +8,8 @@ const packages = [
   "git", "git-lfs", "gh", "curl", "ca-certificates", "gnupg", "ripgrep", "fd-find", "jq",
   "tmux", "btop", "unzip", "zip", "xz-utils", "zstd", "sqlite3", "xfsprogs", "bubblewrap",
   "earlyoom", "systemd-zram-generator", "gcc-aarch64-linux-gnu", "g++-aarch64-linux-gnu",
-  "libc6-dev-arm64-cross", "sway", "xwayland", "x11-utils", "pipewire", "xdg-utils",
+  "libc6-dev-arm64-cross", "util-linux", "sway", "xwayland", "grim", "wtype", "xdotool",
+  "x11-utils", "pipewire", "xdg-utils",
 ];
 const dockerPackages = ["docker-ce", "docker-ce-cli", "containerd.io", "docker-buildx-plugin", "docker-compose-plugin"];
 

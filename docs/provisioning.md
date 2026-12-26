@@ -47,6 +47,12 @@ bun src/cli.ts browser 'https://example.org/'
 
 This sends one HTTP(S) URL to `iglo.code browser open`. Run it in an iglo.code thread terminal to target that thread. When a thread cannot take the link, iglo.code tries the host's default browser, which needs a running graphical session. The command can print the URL and exit successfully without showing a window. Verify the page through the thread preview, and use the managed Ardia CLI for interactions.
 
+## Proposed iglo.code integrations
+
+[Private desktops per thread](https://github.com/iglo-tech/iglo.code/pull/205) would stream directly into the existing Preview panel for viewing and control, independently of host-level TailRemote sharing. Apply installs Sway (including `swaymsg`), Xwayland, `util-linux` (including `setpriv`), `grim`, `wtype` and `xdotool` explicitly.
+
+[Fleet diagnostics](https://github.com/iglo-tech/iglo.code/pull/204) would optionally run `bun src/cli.ts doctor --json` as the server user when someone reloads Fleet in the browser. To opt in, set `IGLO_CODE_DOCTOR_ROOT` to the absolute path of a trusted iglo.os checkout and `IGLO_CODE_DOCTOR_BUN` to the absolute path of the Bun executable in the iglo.code server environment. Apply sets neither variable. Keep both paths under trusted control. Anyone with diagnostics access could trigger the check.
+
 ## Optional Docker builds
 
 Configure [Docker's official Ubuntu apt repository](https://docs.docker.com/engine/install/ubuntu/#install-using-the-apt-repository) and resolve conflicting packages manually. Review the impact of container port publishing and Docker group permissions before proceeding. Apply with --docker installs Docker CE, Buildx and Compose, starts the daemon and bootstraps the named multiarch builder. If the user lacks socket access, provide it separately and start a fresh login before rerunning. The builder is selected explicitly for builds.

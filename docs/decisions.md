@@ -33,4 +33,4 @@ Hosts already using the TailRemote X11 fork can keep following iglo.code's Xvfb 
 iglo.os prepares one machine. The following issues cover behavior that needs thread identity, live sessions or a view across multiple machines. They are proposals, outside the current host CLI.
 
 - [Private desktop per thread](https://github.com/iglo-tech/iglo.code/issues/201) would automatically stream the thread's desktop into the existing Preview panel. Users could click and type there just as they do in a browser preview, with no extra sharing controls.
-- [Fleet diagnostics](https://github.com/iglo-tech/iglo.code/issues/202) would run in the background. The existing Refresh action would also run a deeper check. Fleet would show only issues that need attention.
+- [Fleet diagnostics](https://github.com/iglo-tech/iglo.code/issues/202) would run in the background. Reloading Fleet in the browser would run a deeper check. Fleet would show only issues that need attention.
