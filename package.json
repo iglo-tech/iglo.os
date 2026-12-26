@@ -1,0 +1,15 @@
+{
+  "name": "iglo.os",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "plan": "bun src/cli.ts plan",
+    "doctor": "bun src/cli.ts doctor",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "typescript": "6.0.3"
+  }
+}

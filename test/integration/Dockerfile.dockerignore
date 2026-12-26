@@ -1,0 +1,7 @@
+*
+!src
+!src/*.ts
+!test
+test/*
+!test/integration
+!test/integration/*.ts
