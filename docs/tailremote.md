@@ -38,11 +38,11 @@ On normal termination, the launcher stops its child processes and removes the te
 
 ## Reproduce the offline smoke test
 
-From the repository root on an amd64 Docker host, build the test image, then run it without networking.
+From the repository root on an amd64 Docker host, build the test image, then run it without networking. The default is Ubuntu 26.10. For Ubuntu 26.04 LTS, add `--build-arg UBUNTU_VERSION=26.04` to the build command.
 
 ```sh
 docker build --platform linux/amd64 -t iglo-os-share-test -f test/integration/Dockerfile .
 docker run --rm --init --network none iglo-os-share-test
 ```
 
-The build downloads the pinned Debian package through the same SHA-256 verification code as setup. The Ubuntu 26.04 container runs the real `share` CLI, Sway, XWayland and TailRemote under an unprivileged user. Only the Tailscale executable is a fixture. The test checks a 1440 × 900 desktop with both `xdpyinfo` and `tailremote status`, verifies Direct Network is off, checks the exact foreground Serve arguments and confirms process and temporary directory cleanup. Software rendering can print a glamor fallback warning. The test exercises local startup and teardown without connecting a remote viewer.
+The build downloads the pinned Debian package through the same SHA-256 verification code as setup. The Ubuntu container runs the real `share` CLI, Sway, XWayland and TailRemote under an unprivileged user. Only the Tailscale executable is a fixture. The test checks a 1440 × 900 desktop with both `xdpyinfo` and `tailremote status`, verifies Direct Network is off, checks the exact foreground Serve arguments and confirms process and temporary directory cleanup. Software rendering can print a glamor fallback warning. The test exercises local startup and teardown without connecting a remote viewer.

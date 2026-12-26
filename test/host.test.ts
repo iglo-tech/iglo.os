@@ -8,7 +8,7 @@ const managed = "/home/agent/.config/systemd/user/iglo.code.service.d/90-iglo-os
 
 function fixture(overrides: Record<string, string | undefined> = {}) {
   const calls: string[] = [];
-  const files = new Map([["/etc/os-release", 'ID=ubuntu\nVERSION_ID="26.04"\n']]);
+  const files = new Map([["/etc/os-release", 'PRETTY_NAME="Ubuntu 26.10"\nVERSION_ID="26.10"\nVERSION_CODENAME=stonking\nID=ubuntu\n']]);
   const answers: Record<string, string | undefined> = {
     "systemctl --user show-environment": "PATH=/usr/bin:/bin:/snap/bin:/usr/games:/usr/local/games",
     "/usr/lib/systemd/systemd-sysctl --cat-config": "# /usr/lib/sysctl.d/50-default.conf",
@@ -87,7 +87,7 @@ test("sets up Ardia and disk scratch without restarting an existing service on r
   await provision(host, false);
   expect(calls).toContain("sudo -n /home/agent/.local/bin/iglo.code browser setup");
   expect(calls).toContain("xdg-mime default ardia.desktop x-scheme-handler/http x-scheme-handler/https text/html");
-  expect(calls.some(s => s.includes("qemu-user-binfmt"))).toBe(true);
+  expect(calls.some(s => s.includes("qemu-user qemu-user-binfmt"))).toBe(true);
   expect(files.get("/etc/tmpfiles.d/iglo-os.conf")).toContain("0700 1001 1002 3d");
   expect(files.get("/home/agent/.config/systemd/user/iglo.code.service.d/90-iglo-os.conf"))
     .toContain("Environment=CLAUDE_CODE_TMPDIR=/var/tmp/agents");
@@ -100,11 +100,18 @@ test("sets up Ardia and disk scratch without restarting an existing service on r
   expect(calls.join("\n")).not.toMatch(/restart|reboot|mkfs|docker|tailscale|playwright/);
 });
 
-test("Ubuntu 24.04 uses static QEMU and checks the optional Docker builder", async () => {
+test("Ubuntu 24.04 is rejected before sudo", async () => {
+  const { host, calls, files } = fixture();
+  files.set("/etc/os-release", 'VERSION_ID="24.04"\nID=ubuntu\n');
+  await expect(provision(host, false)).rejects.toThrow("Expected Ubuntu 26.10 or 26.04 LTS");
+  expect(calls.some(s => s.startsWith("sudo"))).toBe(false);
+});
+
+test("Ubuntu 26.04 LTS keeps ARM emulation and checks the optional Docker builder", async () => {
   const { host, calls, files } = fixture({ "docker buildx inspect --bootstrap multiarch": "linux/amd64" });
-  files.set("/etc/os-release", "ID=ubuntu\nVERSION_ID=24.04");
+  files.set("/etc/os-release", 'PRETTY_NAME="Ubuntu 26.04.1 LTS"\nVERSION_ID="26.04"\nVERSION_CODENAME=resolute\nID=ubuntu\n');
   await expect(provision(host, true)).rejects.toThrow("arm64");
-  expect(calls.some(s => s.includes("qemu-user-static"))).toBe(true);
+  expect(calls.some(s => s.includes("qemu-user qemu-user-binfmt"))).toBe(true);
   expect(calls).toContain("docker buildx create --name multiarch --driver docker-container");
 });
 

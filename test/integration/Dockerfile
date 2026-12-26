@@ -1,9 +1,10 @@
+ARG UBUNTU_VERSION=26.10
 FROM oven/bun:1.5.0 AS download
 WORKDIR /work
 COPY src/tailremote.ts src/
 RUN bun -e 'import { downloadPackage } from "./src/tailremote.ts"; await Bun.write("/var/tmp/tailremote.deb", await downloadPackage())'
 
-FROM ubuntu:26.04
+FROM ubuntu:${UBUNTU_VERSION}
 COPY --from=download /usr/local/bin/bun /usr/local/bin/bun
 COPY --from=download /var/tmp/tailremote.deb /var/tmp/tailremote.deb
 RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \

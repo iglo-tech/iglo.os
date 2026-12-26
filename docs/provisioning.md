@@ -1,6 +1,8 @@
 # Provision an Ubuntu agent host
 
-Start from an installed, dedicated Ubuntu Server 24.04 or 26.04 LTS x86-64 machine. Use one XFS filesystem for root, home and /var/tmp, with ftype=1 and reflink=1. Use a standard local account with a home directory, user systemd session and non-interactive sudo. Install Bun, Git, CA certificates and enable Ubuntu's universe packages. Keep a second way into the machine.
+Use Ubuntu Server 26.10 x86-64 for new machines. Plan to upgrade before [Ubuntu 26.10 support ends in July 2027](https://documentation.ubuntu.com/release-notes/26.10/). Existing Ubuntu Server 26.04 LTS hosts remain supported.
+
+Use one XFS filesystem for root, home and /var/tmp, with ftype=1 and reflink=1. Use a standard local account with a home directory, user systemd session and non-interactive sudo. Install Bun, Git, CA certificates and enable Ubuntu's universe packages. Keep a second way into the machine.
 
 The plan prints intended actions without running probes, installing packages or accessing the network. To run just the preflight checks on the target, use the second command. If xfsprogs is missing, apply installs it and checks the XFS features before continuing.
 

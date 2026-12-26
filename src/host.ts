@@ -14,7 +14,7 @@ const dockerPackages = ["docker-ce", "docker-ce-cli", "containerd.io", "docker-b
 
 export function hostPlan(docker: boolean) {
   return [
-    "Check Ubuntu 24.04 or 26.04 LTS x86-64, non-root user, sudo, systemd and XFS.",
+    "Check Ubuntu 26.10 or 26.04 LTS x86-64, non-root user, sudo, systemd and XFS.",
     "Refresh apt and install missing packages plus ARM emulation: " + packages.join(" "),
     "Set up disk scratch, ZRAM, earlyoom, TRIM, inotify limits and user lingering.",
     "Install missing developer tools via mise and configure ARM64 cross-compilation.",
@@ -87,8 +87,8 @@ export function preflight(host: Host) {
   const has = (...cmd: string[]) => run(cmd, { capture: true, optional: true }) !== undefined;
   const release = read("/etc/os-release") ?? "";
   const version = /^VERSION_ID="?([0-9.]+)"?$/m.exec(release)?.[1];
-  if (!/^ID="?ubuntu"?$/m.test(release) || !["24.04","26.04"].includes(version ?? "") ||
-      get("uname", "-m") !== "x86_64") throw new Error("Expected Ubuntu 24.04 or 26.04 LTS on x86-64.");
+  if (!/^ID="?ubuntu"?$/m.test(release) || !["26.10", "26.04"].includes(version ?? "") ||
+      get("uname", "-m") !== "x86_64") throw new Error("Expected Ubuntu 26.10 or 26.04 LTS on x86-64.");
   if (uid <= 0 || !/^\/[A-Za-z0-9_./-]+$/.test(home) || !/^[a-z_][a-z0-9_-]*$/.test(name))
     throw new Error("Run as the dedicated non-root agent user with a standard home and username.");
   if (get("findmnt", "-n", "-o", "FSTYPE", "-T", "/") !== "xfs" ||
@@ -180,7 +180,7 @@ function settings(host: Host) {
 }
 
 export async function provision(host: Host, docker: boolean) {
-  const version = preflight(host);
+  preflight(host);
   const { run, read, home, uid, gid, name } = host;
   const get = (...cmd: string[]) => run(cmd, { capture: true });
   const has = (...cmd: string[]) => run(cmd, { capture: true, optional: true }) !== undefined;
@@ -203,7 +203,7 @@ export async function provision(host: Host, docker: boolean) {
   const apt = (...names: string[]) => sudo("env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y", "--no-remove", "--no-upgrade", "--no-install-recommends", ...names);
   apt("xfsprogs");
   checkXfs(host);
-  apt(...packages, ...(version === "24.04" ? ["qemu-user-static", "binfmt-support"] : ["qemu-user", "qemu-user-binfmt"]));
+  apt(...packages, "qemu-user", "qemu-user-binfmt");
   for (const [path, body] of missing) {
     const prefix = path.startsWith("/etc/") ? ["sudo", "-n"] : [];
     run([...prefix, "install", "-D", "-m", "0644", "/dev/stdin", path], { input: body });

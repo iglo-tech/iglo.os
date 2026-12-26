@@ -6,7 +6,7 @@ Prepare a dedicated Ubuntu host for coding agents. [iglo.code](https://github.co
 
 ## Quickstart
 
-Start with a fresh Ubuntu Server 24.04 or 26.04 LTS x86-64 VM. Use one XFS root with reflink and ftype enabled, including the agent account's home and `/var/tmp`. Install Git and [Bun](https://bun.sh/). Run these commands as the dedicated non-root user.
+Start with a fresh Ubuntu Server 26.10 x86-64 VM. Existing 26.04 LTS hosts remain supported. Use one XFS root with reflink and ftype enabled, including the agent account's home and `/var/tmp`. Install Git and [Bun](https://bun.sh/). Run these commands as the dedicated non-root user.
 
 ```sh
 git clone https://github.com/iglo-tech/iglo.os.git
